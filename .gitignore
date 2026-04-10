@@ -1,0 +1,5 @@
+.vscode/settings.json
+__pycache__/helperFns.cpython-312.pyc
+__pycache__/randomInitialStates.cpython-312.pyc
+__pycache__/twoModegaussianUnitaries.cpython-312.pyc
+__pycache__/numericalExperiment.cpython-312.pyc
