@@ -19,16 +19,15 @@ import sys
 from threadpoolctl import threadpool_limits
 
 # GLOBAL VARIABLES
-# save_logs = False  # or True to save the logs of the run
-save_logs = True
-num_cpu = 15
-total_num_of_exps = 60
-state_dim = 6
+save_logs = True  # or False
+state_dim = 5
 cav_max_n = 5 * state_dim
 pure_or_mixed = "mixed"
 rng_Ug_seed = 0
 rng_state_seed = 0
 r_max = 0.1
+cut_off = 50
+num_cpu = 5
 Ug_family = "random_Ug"
 assert Ug_family in ["random_Ug", "two_mode_squeezing", "haar_random_BS"]
 
@@ -50,28 +49,39 @@ class Tee:
             s.flush()
 
 
-def get_Ug_generator(Ug_family, skip_ahead=0):
+def get_Ug_at_index(index):
+    Ug_sampler = twoModeGaussianUnitaries(state_dim, cav_max_n, rng_Ug_seed)
+
     if Ug_family == "random_Ug":
-        Ug_generator = twoModeGaussianUnitaries(
-            state_dim, cav_max_n, rng_Ug_seed
-        ).random_Ug_generator(r_max=r_max, skip_ahead=skip_ahead)
+        return Ug_sampler.Ug_at_index("random_Ug", index, r_max=r_max)
     elif Ug_family == "two_mode_squeezing":
-        Ug_generator = twoModeGaussianUnitaries(
-            state_dim, cav_max_n, rng_Ug_seed
-        ).two_mode_squeezing_generator(r_max=r_max, skip_ahead=skip_ahead)
+        return Ug_sampler.Ug_at_index("two_mode_squeezing", index, r_max=r_max)
     elif Ug_family == "haar_random_BS":
-        Ug_generator = twoModeGaussianUnitaries(
-            state_dim, cav_max_n, rng_Ug_seed
-        ).haar_random_BS_generator(skip_ahead=skip_ahead)
-    return Ug_generator
+        return Ug_sampler.Ug_at_index("haar_random_BS", index)
+    else:
+        raise ValueError("Unknown Ug_family: {}".format(Ug_family))
+
+
+def get_state_at_index(index):
+    state_sampler = randomInitialStates(
+        state_dim, cav_max_n, rng_state_seed, pure_or_mixed
+    )
+    return state_sampler.state_at_index(index)
+
+
+def get_Ug_and_state_at_index(index):
+    Ug = get_Ug_at_index(index)
+    rho0_sys = get_state_at_index(index)
+    return Ug, rho0_sys
 
 
 a, x, p = create_bosonic_operators(cav_max_n)
 cached_oprs = (a, x, p)
 
 
-def run_exp_index(i, Ug, rho0_sys):
+def run_exp_index(i):
     with threadpool_limits(limits=THREADS_PER_PROCESS):
+        Ug, rho0_sys = get_Ug_and_state_at_index(i)
         Eng_prev, Eng_new, warning = run_exp(rho0_sys, Ug, cached_oprs=cached_oprs)
     return (i, Eng_prev, Eng_new, warning)
 
@@ -80,35 +90,19 @@ def run_numerics(num_cpu):
     discarded_indices = []
     counter_example_indices = []
 
-    initial_state_generator = randomInitialStates(
-        state_dim, cav_max_n, rng_state_seed, pure_or_mixed
-    ).state_generator()
-    Ug_generator = get_Ug_generator(Ug_family)
-
     next_index = 0
     num_valid = 0
 
-    def parallel_run(num_cpu):
-        nonlocal next_index
-        to_run = []
-        for _ in range(num_cpu):
-            if num_valid + len(to_run) < total_num_of_exps:
-                Ug = next(Ug_generator)
-                rho0_sys = next(initial_state_generator)
-                to_run.append((next_index, Ug, rho0_sys))
-                next_index += 1
-            else:
-                break
+    while num_valid < cut_off:
+        batch_size = min(num_cpu, cut_off - num_valid)
+        indices = list(range(next_index, next_index + batch_size))
+        next_index += batch_size
 
-        res = Parallel(n_jobs=num_cpu, prefer="processes", verbose=50)(
-            delayed(run_exp_index)(*args) for args in to_run
+        results = Parallel(n_jobs=num_cpu, prefer="processes", verbose=0)(
+            delayed(run_exp_index)(i) for i in indices
         )
-        return res
 
-    while num_valid < total_num_of_exps:
-        results = parallel_run(num_cpu)
-        for result in results:
-            i, Eng_prev, Eng_new, warning = result
+        for i, Eng_prev, Eng_new, warning in results:
             if warning is True:
                 print(
                     "discarding result at index {} cause of dimension issues".format(i)
@@ -126,8 +120,6 @@ def run_numerics(num_cpu):
                     )
                 )
                 counter_example_indices.append(i)
-            else:
-                continue
 
         print("tested {} valid examples so far".format(num_valid))
 
@@ -140,17 +132,19 @@ if __name__ == "__main__":
         original_stdout = sys.stdout
         sys.stdout = Tee(sys.stdout, f)
     else:
-        f = None  # just for cleanup symmetry
+        f = None
 
     try:
         print("GLOBAL VARIABLES")
+        print("save_logs =", save_logs)
         print("state_dim =", state_dim)
         print("cav_max_n =", cav_max_n)
         print("pure_or_mixed =", pure_or_mixed)
         print("rng_Ug_seed =", rng_Ug_seed)
         print("rng_state_seed =", rng_state_seed)
         print("r_max =", r_max)
-        print("total_num_of_exps =", total_num_of_exps)
+        print("cut_off =", cut_off)
+        print("num_cpu =", num_cpu)
         print("Ug_family =", Ug_family)
         print()
 

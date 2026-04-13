@@ -1,7 +1,5 @@
 import numpy as np
-import scipy
 import qutip as qtp
-import inspect
 
 
 class randomInitialStates:
@@ -13,45 +11,40 @@ class randomInitialStates:
 
         data = np.zeros((new_dim, new_dim), dtype=complex)
         data[:old_dim, :old_dim] = dm.full()
-        to_return = qtp.Qobj(data, dims=[[new_dim], [new_dim]])
-        return to_return
+        return qtp.Qobj(data, dims=[[new_dim], [new_dim]])
 
     def __init__(self, state_dim, cav_max_n, rng_state_seed, pure_or_mixed):
-        """
-        if pure_or_mixed is pure, the ket is taken from the Haar distribution. Else, the density matrix is taken from the hilbert-schmidt distribution
-        """
         assert isinstance(state_dim, int)
         assert isinstance(cav_max_n, int)
-        self.rng_state_seed = rng_state_seed
+        self.rng_state_seed = int(rng_state_seed)
         self.cav_max_n = cav_max_n
         self.state_dim = state_dim
         self.pure_or_mixed = pure_or_mixed
 
-    def state_generator(self, times=None, skip_ahead=0):
-        if times is not None:
-            assert skip_ahead < times
-        pure_or_mixed = self.pure_or_mixed
-        rng_state = np.random.default_rng(self.rng_state_seed)
-        state_dim = self.state_dim
-        cav_max_n = self.cav_max_n
+    def _seed_at_index(self, index):
+        # deterministic, O(1), reproducible
+        ss = np.random.SeedSequence([self.rng_state_seed, int(index)])
+        return int(ss.generate_state(1, dtype=np.uint32)[0])
 
-        for i in range(skip_ahead):
-            seed = rng_state.integers(0, 2**32 - 1)
+    def state_at_index(self, index):
+        seed = self._seed_at_index(index)
 
-        def create_rho0_sys():
-            seed = rng_state.integers(0, 2**32 - 1)
-            if pure_or_mixed == "pure":
-                rho0_sys = qtp.rand_ket(
-                    state_dim, distribution="haar", seed=seed
-                ).proj()
-            else:
-                rho0_sys = qtp.rand_dm(state_dim, distribution="hs", seed=seed)
-            rho0_sys = self.pad_dm(rho0_sys, cav_max_n)
-            return rho0_sys
-
-        if times is None:
-            while True:
-                yield create_rho0_sys()
+        if self.pure_or_mixed == "pure":
+            rho0_sys = qtp.rand_ket(
+                self.state_dim, distribution="haar", seed=seed
+            ).proj()
         else:
-            for _ in range(times):
-                yield create_rho0_sys()
+            rho0_sys = qtp.rand_dm(self.state_dim, distribution="hs", seed=seed)
+
+        rho0_sys = self.pad_dm(rho0_sys, self.cav_max_n)
+        return rho0_sys
+
+    def state_generator(self, times=None, start_index=0):
+        if times is None:
+            i = start_index
+            while True:
+                yield self.state_at_index(i)
+                i += 1
+        else:
+            for i in range(start_index, start_index + times):
+                yield self.state_at_index(i)
