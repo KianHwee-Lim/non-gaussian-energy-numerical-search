@@ -120,7 +120,7 @@ def run_numerics(num_cpu):
 
 
 if __name__ == "__main__":
-    with open("log.txt", "w") as f:
+    with open("r_max={:.3f}-log.txt".format(r_max), "w") as f:
         original_stdout = sys.stdout
         sys.stdout = Tee(sys.stdout, f)
         try:

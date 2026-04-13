@@ -3,3 +3,5 @@ __pycache__/helperFns.cpython-312.pyc
 __pycache__/randomInitialStates.cpython-312.pyc
 __pycache__/twoModegaussianUnitaries.cpython-312.pyc
 __pycache__/numericalExperiment.cpython-312.pyc
+main.py
+__pycache__/main.cpython-312.pyc
