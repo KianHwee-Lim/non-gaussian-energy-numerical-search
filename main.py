@@ -8,6 +8,8 @@ import sys
 
 
 # GLOBAL VARIABLES
+# save_logs = False  # or True to save the logs of the run
+save_logs = True
 state_dim = 5
 cav_max_n = 5 * state_dim
 pure_or_mixed = "mixed"
@@ -120,26 +122,33 @@ def run_numerics(num_cpu):
 
 
 if __name__ == "__main__":
-    with open("r_max={:.3f}-log.txt".format(r_max), "w") as f:
+    if save_logs:
+        f = open("r_max={:.3f}-log.txt".format(r_max), "w")
         original_stdout = sys.stdout
         sys.stdout = Tee(sys.stdout, f)
-        try:
-            print("GLOBAL VARIABLES")
-            print("state_dim =", state_dim)
-            print("cav_max_n =", cav_max_n)
-            print("pure_or_mixed =", pure_or_mixed)
-            print("rng_Ug_seed =", rng_Ug_seed)
-            print("rng_state_seed =", rng_state_seed)
-            print("r_max =", r_max)
-            print("cut_off =", cut_off)
-            print("Ug_family =", Ug_family)
-            print()
+    else:
+        f = None  # just for cleanup symmetry
 
-            discarded_indices, counter_example_indices = run_numerics(num_cpu=4)
+    try:
+        print("GLOBAL VARIABLES")
+        print("state_dim =", state_dim)
+        print("cav_max_n =", cav_max_n)
+        print("pure_or_mixed =", pure_or_mixed)
+        print("rng_Ug_seed =", rng_Ug_seed)
+        print("rng_state_seed =", rng_state_seed)
+        print("r_max =", r_max)
+        print("cut_off =", cut_off)
+        print("Ug_family =", Ug_family)
+        print()
 
-            print()
-            print("FINAL RESULTS")
-            print("discarded_indices are", discarded_indices)
-            print("counter_example_indices are", counter_example_indices)
-        finally:
+        discarded_indices, counter_example_indices = run_numerics(num_cpu=4)
+
+        print()
+        print("FINAL RESULTS")
+        print("discarded_indices are", discarded_indices)
+        print("counter_example_indices are", counter_example_indices)
+
+    finally:
+        if save_logs:
             sys.stdout = original_stdout
+            f.close()
