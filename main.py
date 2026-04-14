@@ -20,14 +20,14 @@ from threadpoolctl import threadpool_limits
 
 # GLOBAL VARIABLES
 save_logs = True  # or False
-state_dim = 20
-r_max = 0.3
-cut_off = 5000
+state_dim = 15
 cav_max_n = 5 * state_dim
-pure_or_mixed = "mixed"
+r_max = 0.3
+cut_off = 1000
 rng_Ug_seed = 0
 rng_state_seed = 0
-num_cpu = -1
+num_cpu = 20
+pure_or_mixed = "mixed"
 Ug_family = "random_Ug"
 assert Ug_family in ["random_Ug", "two_mode_squeezing", "haar_random_BS"]
 

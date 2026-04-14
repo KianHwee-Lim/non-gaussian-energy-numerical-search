@@ -1,0 +1,60 @@
+GLOBAL VARIABLES
+save_logs = True
+state_dim = 15
+cav_max_n = 75
+pure_or_mixed = mixed
+rng_Ug_seed = 0
+rng_state_seed = 0
+r_max = 0.3
+cut_off = 1000
+num_cpu = 20
+Ug_family = random_Ug
+
+tested 20 valid examples so far
+tested 40 valid examples so far
+tested 60 valid examples so far
+tested 80 valid examples so far
+tested 100 valid examples so far
+tested 120 valid examples so far
+tested 140 valid examples so far
+tested 160 valid examples so far
+tested 180 valid examples so far
+tested 200 valid examples so far
+tested 220 valid examples so far
+tested 240 valid examples so far
+tested 260 valid examples so far
+tested 280 valid examples so far
+tested 300 valid examples so far
+tested 320 valid examples so far
+tested 340 valid examples so far
+tested 360 valid examples so far
+tested 380 valid examples so far
+tested 400 valid examples so far
+tested 420 valid examples so far
+tested 440 valid examples so far
+tested 460 valid examples so far
+tested 480 valid examples so far
+tested 500 valid examples so far
+tested 520 valid examples so far
+tested 540 valid examples so far
+tested 560 valid examples so far
+tested 580 valid examples so far
+tested 600 valid examples so far
+tested 620 valid examples so far
+tested 640 valid examples so far
+tested 660 valid examples so far
+tested 680 valid examples so far
+tested 700 valid examples so far
+tested 720 valid examples so far
+tested 740 valid examples so far
+tested 760 valid examples so far
+tested 780 valid examples so far
+tested 800 valid examples so far
+tested 820 valid examples so far
+tested 840 valid examples so far
+tested 860 valid examples so far
+tested 880 valid examples so far
+tested 900 valid examples so far
+tested 920 valid examples so far
+tested 940 valid examples so far
+tested 960 valid examples so far
