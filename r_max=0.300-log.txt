@@ -58,3 +58,9 @@ tested 900 valid examples so far
 tested 920 valid examples so far
 tested 940 valid examples so far
 tested 960 valid examples so far
+tested 980 valid examples so far
+tested 1000 valid examples so far
+
+FINAL RESULTS
+discarded_indices are []
+counter_example_indices are []

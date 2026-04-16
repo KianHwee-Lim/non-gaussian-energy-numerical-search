@@ -22,8 +22,8 @@ from threadpoolctl import threadpool_limits
 save_logs = True  # or False
 state_dim = 15
 cav_max_n = 5 * state_dim
-r_max = 0.3
-cut_off = 1000
+r_max = 0.5
+cut_off = 100000
 rng_Ug_seed = 0
 rng_state_seed = 0
 num_cpu = 20
