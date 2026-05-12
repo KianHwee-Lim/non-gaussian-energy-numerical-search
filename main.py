@@ -20,6 +20,7 @@ from threadpoolctl import threadpool_limits
 
 # GLOBAL VARIABLES
 save_logs = True  # or False
+save_Eng_vals = True
 state_dim = 15
 cav_max_n = 5 * state_dim
 r_max = 0.5
@@ -90,8 +91,15 @@ def run_numerics(num_cpu):
     discarded_indices = []
     counter_example_indices = []
 
-    next_index = 0
-    num_valid = 0
+    next_index = 54380
+    num_valid = 54380
+    if save_Eng_vals is True:
+        filename = "Eng_vals_before_after.csv"
+        write_header = (not os.path.exists(filename)) or os.path.getsize(filename) == 0
+        to_write = open(filename, "a")
+        if write_header:
+            to_write.write("index,before,after\n")
+        to_write.flush()
 
     while num_valid < cut_off:
         batch_size = min(num_cpu, cut_off - num_valid)
@@ -103,6 +111,9 @@ def run_numerics(num_cpu):
         )
 
         for i, Eng_prev, Eng_new, warning in results:
+            if save_Eng_vals:
+                to_write.write(f"{i},{Eng_prev},{Eng_new}\n")
+
             if warning is True:
                 print(
                     "discarding result at index {} cause of dimension issues".format(i)
@@ -122,13 +133,17 @@ def run_numerics(num_cpu):
                 counter_example_indices.append(i)
 
         print("tested {} valid examples so far".format(num_valid))
+        if save_Eng_vals:
+            to_write.flush()
+    if save_Eng_vals:
+        to_write.close()
 
     return (discarded_indices, counter_example_indices)
 
 
 if __name__ == "__main__":
     if save_logs:
-        f = open("r_max={:.3f}-log.txt".format(r_max), "w")
+        f = open("r_max={:.3f}-log.txt".format(r_max), "a")
         original_stdout = sys.stdout
         sys.stdout = Tee(sys.stdout, f)
     else:
