@@ -24,7 +24,7 @@ save_Eng_vals = True
 state_dim = 15
 cav_max_n = 5 * state_dim
 r_max = 0.5
-cut_off = 100000
+cut_off = 50000
 rng_Ug_seed = 0
 rng_state_seed = 0
 num_cpu = 20
@@ -91,8 +91,8 @@ def run_numerics(num_cpu):
     discarded_indices = []
     counter_example_indices = []
 
-    next_index = 54380
-    num_valid = 54380
+    next_index = 0
+    num_valid = 0
     if save_Eng_vals is True:
         filename = "Eng_vals_before_after.csv"
         write_header = (not os.path.exists(filename)) or os.path.getsize(filename) == 0

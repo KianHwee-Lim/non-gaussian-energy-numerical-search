@@ -3,9 +3,7 @@ import numpy as np
 import scipy
 from scipy.optimize import brentq
 
-# from scipy.integrate import simpson
-# from types import SimpleNamespace
-# from twoModegaussianUnitaries import twoModeGaussianUnitaries
+
 
 
 # previously written helper functions
