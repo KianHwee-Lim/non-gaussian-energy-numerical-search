@@ -19,7 +19,7 @@ and
 `randomInitialStates.py`,
 respectively. The code used in step 3 and 4 above can be found in `numericalExperiment.py`.
 
-The sampling procedure is deterministic: both the random state and Gaussian unitary associated with a given index are generated reproducibly from fixed seeds. This allows individual samples to be revisited and independently verified. The function `get_Ug_and_state_at_index()` in `main.py` can be used to get $U_G$ and $\rho_0$ for the $i$th experiment.
+The sampling procedure is deterministic: both the random state and Gaussian unitary associated with a given index are generated reproducibly from fixed seeds. This allows individual samples to be revisited and independently verified. The function `get_Ug_and_state_at_index()` in `main.py` can be used to get $U_G$ and $\rho_0$ for the $i$-th experiment.
 
 ## Features
 
