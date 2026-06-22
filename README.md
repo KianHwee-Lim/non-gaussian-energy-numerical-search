@@ -9,9 +9,7 @@ For each sample index, the code:
 3. Computes the energy measure $W_{\mathcal{N}\mathcal{G}}$ for $\rho_0$ and also for $\rho_f$ defined by
    $$\rho_f = \mathrm{Tr}_2[U_G \left(\rho_0 \otimes |\mathrm{vac}\rangle\langle \mathrm{vac}| \right) U_G^\dagger]$$
 4. Checks whether the inequality
-   $
-{W_{\mathcal{N}\mathcal{G}}}[\rho_0] \ge {W_{\mathcal{N}\mathcal{G}}}[\rho_f]
-$
+   ${W_{\mathcal{N}\mathcal{G}}}[\rho_0] \ge {W_{\mathcal{N}\mathcal{G}}}[\rho_f]$
    is violated.
 5. Any instance violating the above inequality is recorded as a counterexample.
 
