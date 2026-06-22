@@ -1,12 +1,12 @@
 # Numerical Search for Counterexamples in Gaussian-State Energy Monotonicity
 
-This repository contains the numerical experiments used to test a conjectured monotonicity property of a non-Gaussian energy measure under Gaussian channels.
+This repository contains the numerical experiments used to test the conjecture that a particular energetic witness of non-Gaussianity (hereby referred to as the _non-Gaussian energy_ $W_{\mathcal{N}\mathcal{G}}$) does not increase under Gaussian channels.
 
 For each sample index, the code:
 
 1. Generates a random two-mode Gaussian unitary ($U_G$).
 2. Generates a random single-mode initial bosonic state ($\rho_0$).
-3. Computes the energy measure $W_{\mathcal{N}\mathcal{G}}$ for $\rho_0$ and also for $\rho_f$ defined by
+3. Computes the non-Gaussian energy witness $W_{\mathcal{N}\mathcal{G}}$ for $\rho_0$ and also for $\rho_f$ defined by
    $$\rho_f = \mathrm{Tr}_2[U_G \left(\rho_0 \otimes |\mathrm{vac}\rangle\langle \mathrm{vac}| \right) U_G^\dagger]$$
 4. Checks whether the inequality
    ${W_{\mathcal{N}\mathcal{G}}}[\rho_0] \ge {W_{\mathcal{N}\mathcal{G}}}[\rho_f]$
@@ -66,4 +66,4 @@ Changing any of these parameters alters the ensemble being sampled. The code in 
 
 [arXiv link]
 
-The implementation reflects the numerical experiments used in the accompanying paper.
+The implementation reflects the numerical experiments used in the accompanying paper, which goes into more detail behind the $W_{\mathcal{N}\mathcal{G}}$ considered here.
